@@ -1,4 +1,4 @@
-#define OUT_SCREEN 1
+//#define OUT_SCREEN 1
 
 #include "os.h"
 #include "vmlayout.h"
