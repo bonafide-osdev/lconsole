@@ -31,7 +31,6 @@ struct
 
 static void scroll(void);
 static void mov_csr(void);
-static void find_mark(void);
 #endif
 
 int screen_init(void) {
@@ -66,33 +65,10 @@ void lc_cls(void)
 #endif
 }
 
-static void find_mark(void)
-{
-	int x = 0, y = 0;
-	while (y < MAX_Y) {
-		if (*(screen + (x + y * MAX_X) * 2) == 255) {
-			scr.xpos = x;
-			scr.ypos = y;
-			return;
-		} else
-			x++;
-		if (x >= MAX_X) {
-			y++;
-			x = 0;
-		}
-	}
-	
-	scr.xpos = 0;
-	scr.ypos = 0;
-	lc_cls();
-}
-
 static void writech(unsigned char c) {
 #ifdef OUT_SCREEN
 	if (screen == NULL)
 		goto no_screen;
-	if (*CUR_LOC != 255)
-		find_mark();
 	switch(c) {
 	case '\n':
 		*CUR_LOC = 0; // Remove the mark
@@ -123,10 +99,7 @@ static void writech(unsigned char c) {
 		scr.xpos = 0;
 	}
 	scroll();
-	
-	// Make a new mark
-	*CUR_LOC = 255;
-	
+
 no_screen:
 #endif
 
