@@ -35,6 +35,7 @@ extern thread_num console_ipc;
 
 extern struct lconsole_s {
 	int vcon_id;
+	int last_id;
 	size_2d size;
 	char *buffer;
 } lconsole_status;
@@ -163,10 +164,26 @@ void keyb_main(void) {
 				console_device_control_t *dev_control = malloc(sizeof(console_device_control_t)); // the other thing that uses dev_control
 				dev_control->function = console_control_change; // but this time we are changing vc's not listing them
 				dev_control->id = 0; // only device
-				if(lconsole_status.vcon_id < 0){ // currently drawing something not from "console"
+				if(lconsole_status.last_id < 0){ // currently drawing something not from "console"
 					dev_control->value = 0; // start at vc 0
+					lconsole_status.last_id = 0; // set the last console to 0
 				}else{ // current drawing a vc from "console"
-					dev_control->value = lconsole_status.vcon_id + 1; // use the next one
+					lconsole_status.last_id++; // next console
+					dev_control->value = lconsole_status.last_id; // and request it
+				}
+				send_ipc(console_ipc,CODE_console_device_control,dev_control,sizeof(console_device_control_t),NULL,0); // tell console of our plans to change
+				free(dev_control); // save some memory
+			}else if(temp == KEY_F3){
+				out_string("changing to a new console\n"); // notify
+				console_device_control_t *dev_control = malloc(sizeof(console_device_control_t)); // the other thing that uses dev_control
+				dev_control->function = console_control_change; // but this time we are changing vc's not listing them
+				dev_control->id = 0; // only device
+				if(!(lconsole_status.last_id > 0)){ // either not a vcon or vcon 0 either way get vcon 0
+					dev_control->value = 0; // start at vc 0
+					lconsole_status.last_id = 0; // set the last console to 0
+				}else{ // current drawing a vc from "console"
+					lconsole_status.last_id--; // prev console
+					dev_control->value = lconsole_status.last_id; // and request it
 				}
 				send_ipc(console_ipc,CODE_console_device_control,dev_control,sizeof(console_device_control_t),NULL,0); // tell console of our plans to change
 				free(dev_control); // save some memory

@@ -13,6 +13,7 @@ thread_num console_ipc = { INVALID_PID , INVALID_TID };
 
 extern struct lconsole_s {
 	int vcon_id;
+	int last_id;
 	size_2d size;
 	char *buffer;
 } lconsole_status;
@@ -43,7 +44,7 @@ void entry(void) {
 	// alright so now console knows about us we can start handling vc's
 	// first we need a screen
 	screen_init(); // setup the screen data (grabs the physical memory and calls lc_cls())
-	lconsole_status.vcon_id = -1; // no console connected
+	lconsole_status.last_id = lconsole_status.vcon_id = -1; // no console connected
 	
 	create_thread(keyb_main,1024,""); // create the keyboard handler
 	

@@ -11,6 +11,7 @@ extern thread_num console_ipc;
 
 struct lconsole_s {
 	int vcon_id;
+	int last_id;
 	size_2d size;
 	char *buffer;
 } lconsole_status;
