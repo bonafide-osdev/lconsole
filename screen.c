@@ -1,3 +1,5 @@
+#define OUT_SCREEN 1
+
 #include "os.h"
 #include "vmlayout.h"
 #include "string.h"
@@ -41,29 +43,12 @@ int screen_init(void) {
 		return -1;
 	}
 	
-	// We look for a character 255, which the kernel has put to tell us
-	// where to start drawing on the screen.
-	int x = 0, y = 0;
-	while (y < MAX_Y) {
-		if (*(screen + (x + y * MAX_X) * 2) == 255) {
-			scr.xpos = x;
-			scr.ypos = y;
-			goto fm;
-		} else
-			x++;
-		if (x >= MAX_X) {
-			y++;
-			x = 0;
-		}
-	}
-
 	// Clear the screen
 	lc_cls();
 	
 	// set up vc0 & other vars
 	scr.xpos = 0;
 	scr.ypos = 0;
-fm:
 	scr.attrib = 7;
 	
 	mov_csr();

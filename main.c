@@ -42,6 +42,7 @@ void entry(void) {
 	// alright so now console knows about us we can start handling vc's
 	// first we need a screen
 	screen_init();
+	lc_cls();
 	lconsole_status.vcon_id = -1; // no console connected
 	
 	create_thread(keyb_main,1024,"");

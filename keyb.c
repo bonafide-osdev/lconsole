@@ -33,6 +33,12 @@
 
 extern thread_num console_ipc;
 
+extern struct lconsole_s {
+	int vcon_id;
+	size_2d size;
+	char *buffer;
+} lconsole_status;
+
 static const unsigned char l_map[] = { // Shifted with Caps Lock:On or Caps Lock:Off
 	0, 0x1B,
 	'1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', '\b',
@@ -129,23 +135,36 @@ void keyb_main(void) {
 		temp = convert(inportb(0x60)); /* grab & convert */
 		
 		if (temp != 0){
-			if(temp != KEY_F1) {
+			if(temp < KEY_F1 || temp > KEY_F12) { // not a function key
 				handle_keypress(temp);
-			}else{
+			}else if(temp == KEY_F1){ // console list
+				lc_cls();
+				out_string("Console\t:User name\n");
 				console_device_control_t *dev_control = malloc(sizeof(console_device_control_t));
-				struct vcon_list *vc_list = malloc((sizeof(struct vcon_list)) * 20);
+				struct vcon_list *vc_list = virt_alloc((sizeof(struct vcon_list)) * 20);
 				int a,i;
 				dev_control->function = console_control_list;
 				dev_control->id = 0;
 				dev_control->value = 0; // start at the beginning
 				send_ipc(console_ipc,CODE_console_device_control,dev_control,sizeof(console_device_control_t),NULL,0);
 				receive_ipc_from_code(console_ipc,VC_dev_control_list,&a , sizeof(int), vc_list , (sizeof(struct vcon_list)) * 20);
-				lc_cls();
 				for(i=0;i<a;i++){
 					snprintf(buff,sizeof(buff),"%i\t:%s\n",vc_list[i].id,vc_list[i].uname);
 					out_string(buff);
 				}
-				free(vc_list);
+				virt_free(vc_list, (sizeof(struct vcon_list)) * 20);
+				free(dev_control);
+			}else if(temp == KEY_F2){
+				// console++
+				console_device_control_t *dev_control = malloc(sizeof(console_device_control_t));
+				dev_control->function = console_control_change;
+				dev_control->id = 0; // only device
+				if(lconsole_status.vcon_id < 0){
+					dev_control->value = 0;
+				}else{
+					dev_control->value = lconsole_status.vcon_id + 1;
+				}
+				send_ipc(console_ipc,CODE_console_device_control,dev_control,sizeof(console_device_control_t),NULL,0);
 				free(dev_control);
 			}
 		}
