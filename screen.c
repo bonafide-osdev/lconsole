@@ -135,6 +135,13 @@ no_screen:
 #endif
 }
 
+void e9_print(const char *string){
+	while(*string){
+		outportb(0xe9,*string);
+		string++;
+	}
+}
+
 void out_string(const char *string){
 	while(*string){
 		writech(*string);

@@ -4,6 +4,7 @@
 #include "threads.h"
 #include "malloc.h"
 #include "console.h"
+#include "stdio.h"
 
 #include "screen.h"
 #include "keyb.h"
@@ -27,6 +28,7 @@ void entry(void) {
 	
 	u32 code; // used for storing the code from receive_ipc
 	char* buffer = (char*)malloc(BUFFER_SIZE); // data from receive_ipc
+	char string[150];
 	
 	console_device_register_t *vc_device = malloc(sizeof(console_device_register_t)); // we are gonna register a new device with "console" now
 	
@@ -39,6 +41,9 @@ void entry(void) {
 	vc_device->max_size.y = 25; // 80x25 is default its possible to change but i dont care (you change it you fix it)
 	vc_device->id = 0; // no other consoles are controlled by this driver
 
+	snprintf(string,sizeof(string),"vc_reg_dev( myself , %u x %u , 0x%x ); ", (unsigned)vc_device->max_size.x , (unsigned)vc_device->max_size.y , (unsigned)vc_device->id);
+	e9_print(string);
+	
 	send_ipc(console_ipc , CODE_console_device_register , vc_device , sizeof(*vc_device) , NULL , 0); // tell console we are gonna handle a console from now on
 
 	// alright so now console knows about us we can start handling vc's
