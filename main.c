@@ -100,6 +100,15 @@ void entry(void) {
 					setxy(dev_control->curr.x,dev_control->curr.y); // move the cursor the right place (virtually)
 				}
 				break;
+			case CODE_move_cursor:;
+				if (sender.pid != console_ipc.pid)		// only console can do this
+				{
+					break;
+				}
+				console_cursor_update_t* ccu = (console_cursor_update_t*)buffer; // the new location
+				setxy(ccu->loc.x,ccu->loc.y);
+				send_ipc(console_ipc,VC_dev_move_cur,ccu,sizeof(console_cursor_update_t),NULL, 0);
+				break;
 			default:
 				break; // wtf (unkown IPC probably should wack "console" for this)
 		}
