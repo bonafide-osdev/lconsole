@@ -160,6 +160,7 @@ void keyb_main(void) {
 				free(dev_control); // save some memory
 			*/
 			}else if(temp == KEY_F2){ // changes UP a console
+				e9_print("F2");
 				// console++
 				console_device_control_t *dev_control = malloc(sizeof(console_device_control_t)); // the other thing that uses dev_control
 				dev_control->function = console_control_change; // but this time we are changing vc's not listing them
