@@ -70,6 +70,7 @@ void cls(void)
 #ifdef OUT_SCREEN
 	if (screen != NULL)
 		memsetw((void *)screen, 0x720, MAX_Y*MAX_X);
+	setxy(0,0);
 #endif
 }
 
@@ -144,17 +145,6 @@ void out(char const *string) {
 		string++;
 	}
 	mov_csr();
-}
-
-void save(void)
-{
-//	memcpy(curr_vc->screen, (unsigned char *)screen, curr_vc->size);
-}
-
-void reload(void)
-{
-//	memcpy((unsigned char *)screen, curr_vc->screen, curr_vc->size);
-//	mov_csr();
 }
 
 void get_attrib(char *attrib) {
