@@ -63,6 +63,7 @@ void entry(void) {
 				connect.function = console_control_change;
 				connect.id = 0;
 				connect.value = *((u32*)buffer);
+				lconsole_status.last_id = connect.value;
 				send_ipc(console_ipc, CODE_console_device_control, &connect, sizeof(connect), NULL, 0);
 				break;
 			}
