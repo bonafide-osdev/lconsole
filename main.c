@@ -36,7 +36,7 @@ void entry(void) {
 	
 	while (console_ipc.pid == INVALID_PID) { // wait till we find console first
 		console_ipc = find_ipc_name("console"); // search
-		i_give_up(); // && wait
+		yield(); // && wait
 	} // we're out
 
 	vc_device->max_size.x = 80;
