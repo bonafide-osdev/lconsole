@@ -56,7 +56,7 @@ void entry(void) {
 				console_phys_print_t* print_do = (console_phys_print_t*)buffer; // translate the buffer into something we can use for printing
 				out( print_do ); // print from print_do->buffer
 				break;
-			case CODE_console_device_control:; // console says switch vc's
+			case VC_dev_control_change:; // console says switch vc's
 				out_string("got the control message\n"); // debug (not being printed atm)
 				console_device_change_t* dev_control = (console_device_change_t *)buffer; // translate the buffer to a control struct
 				if(dev_control->size.x == 0 && dev_control->size.y == 0){ // we have just been disconnected (free the buffer and return to lconsole_status.vcon_id == -1
