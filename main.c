@@ -26,6 +26,8 @@ extern struct lconsole_s {
 void entry(void) {
 	/* someone fix the ipc names! :-) */
 	set_ipc_name("lconsole"); // dont really need to but we do anyways
+
+	thread_num sender;
 	
 	u32 code; // used for storing the code from receive_ipc
 	char* buffer = (char*)malloc(BUFFER_SIZE); // data from receive_ipc
@@ -50,16 +52,33 @@ void entry(void) {
 	
 	create_thread(keyb_main,1024,""); // create the keyboard handler
 	
-	// infinit "console" message handling loop (anyone else is ignored)
+	// message handling loop
 	while(1) {
-		receive_ipc_from(console_ipc, &code, buffer, BUFFER_SIZE, NULL, 0); // ignore everything != console
+		receive_ipc(&sender, &code, buffer, BUFFER_SIZE, NULL, 0);
 		
 		switch(code) { // check the code
+			case CODE_connect_console:
+			{
+				console_device_control_t connect;
+				connect.function = console_control_change;
+				connect.id = 0;
+				connect.value = *((u32*)buffer);
+				send_ipc(console_ipc, CODE_console_device_control, &connect, sizeof(connect), NULL, 0);
+				break;
+			}
 			case CODE_phys_print:; // console tells us to print
+				if (sender.pid != console_ipc.pid)		// only console can do this
+				{
+					break;
+				}
 				console_phys_print_t* print_do = (console_phys_print_t*)buffer; // translate the buffer into something we can use for printing
 				out( print_do ); // print from print_do->buffer
 				break;
 			case VC_dev_control_change:; // console says switch vc's
+				if (sender.pid != console_ipc.pid)		// only console can do this
+				{
+					break;
+				}
 				console_device_change_t* dev_control = (console_device_change_t *)buffer; // translate the buffer to a control struct
 				if(dev_control->size.x == 0 && dev_control->size.y == 0){ // we have just been disconnected (free the buffer and return to lconsole_status.vcon_id == -1
 					// forcing disconnect
