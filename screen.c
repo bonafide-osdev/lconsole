@@ -28,7 +28,6 @@ struct
 	int attrib;
 } scr;
 
-static void mov_csr(void);
 static void scroll(void);
 static void find_mark(void);
 #endif
@@ -178,6 +177,11 @@ void getxy(int *x, int *y) {
 }
 
 void setxy(int x, int y) {
+	// Keep the cursor on the screen (a console can be bigger than it)
+	if (x < 0) x = 0;
+	if (y < 0) y = 0;
+	if (x >= MAX_X) x = MAX_X - 1;
+	if (y >= MAX_Y) y = MAX_Y - 1;
 	scr.xpos = x;
 	scr.ypos = y;
 }
@@ -202,7 +206,7 @@ static void scroll(void)
 	}
 }
 
-static void mov_csr(void)
+void mov_csr(void)
 {
 	unsigned short int offset;
 	
