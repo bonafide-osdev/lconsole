@@ -54,7 +54,7 @@ void entry(void) {
 		switch(code) { // check the code
 			case CODE_phys_print:; // console tells us to print
 				console_phys_print_t* print_do = (console_phys_print_t*)buffer; // translate the buffer into something we can use for printing
-				out( print_do->start ); // print from the buffer starting at print_do->start
+				out( print_do ); // print from the buffer starting at print_do->start
 				break;
 			case CODE_console_device_control:; // console says switch vc's
 				out_string("got the control message\n"); // debug (not being printed atm)
@@ -73,7 +73,7 @@ void entry(void) {
 					lconsole_status.size = dev_control->size; // set the size (its of the buffer , so we can read from it correctly)
 					lconsole_status.buffer = virt_alloc(lconsole_status.size.x * lconsole_status.size.y); // allocate memory for the buffer
 					receive_ipc_from(console_ipc, &code, NULL , 0 , lconsole_status.buffer , lconsole_status.size.x * lconsole_status.size.y); // wait for the buffer to get sent our way
-					out( (size_2d){ 0 , 0 } ); // print the buffer to screen (will need work)
+					reload(); // prints as much of the vcon as possible onto the screen
 				}
 				break;
 			default:

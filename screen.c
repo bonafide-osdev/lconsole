@@ -141,22 +141,26 @@ void out_string(const char *string){
 	}
 }
 
-void out(size_2d start) {
-	u32 x,y;
-	if(lconsole_status.buffer == NULL)
-		return; // no console connected
-	for(y=start.y;y<lconsole_status.size.y;y++){
-		if(lconsole_status.buffer[lconsole_status.size.x * y] == '\0'){
-			break;
-		}
-		for(x=start.x;(x<lconsole_status.size.x && x<80);x++){
-			if(lconsole_status.buffer[lconsole_status.size.x * y + x] == '\0'){
-				break;
-			}
-			writech(lconsole_status.buffer[lconsole_status.size.x * y + x]);
+void out(console_phys_print_t* print) {
+	int i;
+	for(i=0;i<print->length;i++){
+		if(print->data[i] != '\0'){
+			writech(print->data[i]);
 			mov_csr();
 		}
-		writech('\n');
+	}
+}
+
+void reload(void){
+	u32 x,y;
+	if (screen == NULL || lconsole_status.buffer == NULL)
+		return;
+	for(y=0;y<lconsole_status.size.y && y < MAX_Y;y++){
+		for(x=0;x<lconsole_status.size.x && x < MAX_X;x++){
+			// Each screen cell is a character and its attribute
+			screen[(y * MAX_X + x) * 2] = lconsole_status.buffer[y * lconsole_status.size.x + x];
+			screen[(y * MAX_X + x) * 2 + 1] = scr.attrib;
+		}
 	}
 }
 

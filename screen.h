@@ -6,7 +6,7 @@
 
 void lc_cls(void);
 int screen_init(void);
-void out(size_2d start);
+void out(console_phys_print_t* print);
 void out_string(const char *string);
 void save(void);
 void reload(void);
