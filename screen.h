@@ -15,6 +15,5 @@ void get_attrib(char *);
 void set_attrib(char);
 void getxy(int *, int *);
 void setxy(int, int);
-void e9_print(const char * string);
 
 #endif
