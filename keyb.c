@@ -135,7 +135,7 @@ void keyb_main(void) {
 	
 	while(1) {
 		wait_for_irq(1); // wait for a keypress
-		
+
 		temp = convert(inportb(0x60)); /* grab & convert */	
 	
 		if (temp != 0){ // key was a real one
