@@ -75,7 +75,6 @@ void entry(void) {
 					receive_ipc_from(console_ipc, &code, NULL , 0 , lconsole_status.buffer , lconsole_status.size.x * lconsole_status.size.y); // wait for the buffer to get sent our way
 					reload(); // prints as much of the vcon as possible onto the screen
 					setxy(dev_control->curr.x,dev_control->curr.y); // move the cursor the right place (virtually)
-					mov_csr(); // and actualy put it there
 				}
 				break;
 			default:

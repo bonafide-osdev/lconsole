@@ -29,6 +29,7 @@ struct
 } scr;
 
 static void scroll(void);
+static void mov_csr(void);
 static void find_mark(void);
 #endif
 
@@ -184,6 +185,7 @@ void setxy(int x, int y) {
 	if (y >= MAX_Y) y = MAX_Y - 1;
 	scr.xpos = x;
 	scr.ypos = y;
+	mov_csr();
 }
 
 /////////////////////////////////////////////////////////////////////////
@@ -206,7 +208,7 @@ static void scroll(void)
 	}
 }
 
-void mov_csr(void)
+static void mov_csr(void)
 {
 	unsigned short int offset;
 	
