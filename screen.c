@@ -153,14 +153,14 @@ void out(size_2d start) {
 		if(lconsole_status.buffer[lconsole_status.size.x * y] == '\0'){
 			break;
 		}
-		for(x=start.x;x<lconsole_status.size.x;x++){
+		for(x=start.x;(x<lconsole_status.size.x && x<80);x++){
 			if(lconsole_status.buffer[lconsole_status.size.x * y + x] == '\0'){
-				writech('\n');
 				break;
 			}
 			writech(lconsole_status.buffer[lconsole_status.size.x * y + x]);
 			mov_csr();
 		}
+		writech('\n');
 	}
 }
 
