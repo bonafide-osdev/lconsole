@@ -167,7 +167,7 @@ void keyb_main(void) {
 				if(lconsole_status.last_id < 0){ // currently drawing something not from "console"
 					dev_control->value = 0; // start at vc 0
 					lconsole_status.last_id = 0; // set the last console to 0
-				}else{ // current drawing a vc from "console"
+				}else{ // currentlu drawing a vc from "console"
 					lconsole_status.last_id++; // next console
 					dev_control->value = lconsole_status.last_id; // and request it
 				}
@@ -180,7 +180,7 @@ void keyb_main(void) {
 				if(!(lconsole_status.last_id > 0)){ // either not a vcon or vcon 0 either way get vcon 0
 					dev_control->value = 0; // start at vc 0
 					lconsole_status.last_id = 0; // set the last console to 0
-				}else{ // current drawing a vc from "console"
+				}else{ // currently drawing a vc from "console"
 					lconsole_status.last_id--; // prev console
 					dev_control->value = lconsole_status.last_id; // and request it
 				}
