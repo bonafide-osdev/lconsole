@@ -1,0 +1,19 @@
+#ifndef __SCREEN_H 
+#define __SCREEN_H
+
+#define MAX_Y 25
+#define MAX_X 80
+
+void cls(void);
+void find_mark(void);
+int screen_init(void);
+void out(char const *);
+void save(void);
+void reload(void);
+
+void get_attrib(char *);
+void set_attrib(char);
+void getxy(int *, int *);
+void setxy(int, int);
+
+#endif
