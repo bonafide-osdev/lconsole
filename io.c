@@ -16,13 +16,13 @@ struct lconsole_s {
 } lconsole_status;
 
 void handle_keypress(unsigned char k){ // decides what to do with keypresses
-	if(lconsole_status.vcon_id >= 0){
-		console_keypress_t *kp = malloc(sizeof(console_keypress_t));
+	if(lconsole_status.vcon_id >= 0){ // we are connected to vconsole atm
+		console_keypress_t *kp = malloc(sizeof(console_keypress_t)); // create a new keypress struct for sending
 		kp->did = 0; // local console is only 1 device atm
 		kp->key = k; // copy in the key
-		send_ipc(console_ipc , CODE_keypress , kp , sizeof(console_keypress_t) , NULL , 0);
-		free(kp);
+		send_ipc(console_ipc , CODE_keypress , kp , sizeof(console_keypress_t) , NULL , 0); // send console the new key
+		free(kp); // free the data (save memory)
 	}else{
-		// deal with it internally
+		// deal with it internally (not atm)
 	}
 }

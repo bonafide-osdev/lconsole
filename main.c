@@ -19,19 +19,20 @@ extern struct lconsole_s {
 
 #define BUFFER_SIZE 1024
 
+// runs everything
 void entry(void) {
 	/* someone fix the ipc names! :-) */
-	set_ipc_name("lconsole");
+	set_ipc_name("lconsole"); // dont really need to but we do anyways
 	
-	u32 code;
-	char* buffer = (char*)malloc(BUFFER_SIZE);
+	u32 code; // used for storing the code from receive_ipc
+	char* buffer = (char*)malloc(BUFFER_SIZE); // data from receive_ipc
 	
-	console_device_register_t *vc_device = malloc(sizeof(console_device_register_t));
+	console_device_register_t *vc_device = malloc(sizeof(console_device_register_t)); // we are gonna register a new device with "console" now
 	
-	while (console_ipc.pid == INVALID_PID) {
-		console_ipc = find_ipc_name("console");
-		i_give_up();
-	}
+	while (console_ipc.pid == INVALID_PID) { // wait till we find console first
+		console_ipc = find_ipc_name("console"); // search
+		i_give_up(); // && wait
+	} // we're out
 
 	vc_device->max_size.x = 80;
 	vc_device->max_size.y = 25; // 80x25 is default its possible to change but i dont care (you change it you fix it)
@@ -41,36 +42,37 @@ void entry(void) {
 
 	// alright so now console knows about us we can start handling vc's
 	// first we need a screen
-	screen_init();
-	lc_cls();
+	screen_init(); // setup the screen data (grabs the physical memory and calls lc_cls())
 	lconsole_status.vcon_id = -1; // no console connected
 	
-	create_thread(keyb_main,1024,"");
+	create_thread(keyb_main,1024,""); // create the keyboard handler
 	
+	// infinit "console" message handling loop (anyone else is ignored)
 	while(1) {
 		receive_ipc_from(console_ipc, &code, buffer, BUFFER_SIZE, NULL, 0); // ignore everything != console
 		
-		switch(code) {
-			case CODE_phys_print:;
-				console_phys_print_t* print_do = (console_phys_print_t*)buffer;
-				out( print_do->start );
+		switch(code) { // check the code
+			case CODE_phys_print:; // console tells us to print
+				console_phys_print_t* print_do = (console_phys_print_t*)buffer; // translate the buffer into something we can use for printing
+				out( print_do->start ); // print from the buffer starting at print_do->start
 				break;
-			case CODE_console_device_control:;
-				console_device_change_t* dev_control = (console_device_change_t *)buffer;
-				if(dev_control->size.x == 0 && dev_control->size.y == 0){
+			case CODE_console_device_control:; // console says switch vc's
+				out_string("got the control message\n"); // debug (not being printed atm)
+				console_device_change_t* dev_control = (console_device_change_t *)buffer; // translate the buffer to a control struct
+				if(dev_control->size.x == 0 && dev_control->size.y == 0){ // we have just been disconnected (free the buffer and return to lconsole_status.vcon_id == -1
 					// forcing disconnect
 					lc_cls(); // clear screen
-					if(lconsole_status.buffer != NULL)
+					if(lconsole_status.buffer != NULL) // free our side of the buffer
 						virt_free(lconsole_status.buffer, lconsole_status.size.x * lconsole_status.size.y);
 					lconsole_status.buffer = NULL;
 					lconsole_status.vcon_id = -1; // back to no vcon connected
-					lconsole_status.size = dev_control->size;
-				}else{
+					lconsole_status.size = dev_control->size; // size = 0x0 (ie nothing)
+				}else{ // its a real vconsole
 					lc_cls(); // clear screen
-					lconsole_status.vcon_id = dev_control->id;
-					lconsole_status.size = dev_control->size;
-					lconsole_status.buffer = virt_alloc(lconsole_status.size.x * lconsole_status.size.y);
-					receive_ipc_from(console_ipc, &code, NULL , 0 , lconsole_status.buffer , lconsole_status.size.x * lconsole_status.size.y);
+					lconsole_status.vcon_id = dev_control->id; // set the vconsole id
+					lconsole_status.size = dev_control->size; // set the size (its of the buffer , so we can read from it correctly)
+					lconsole_status.buffer = virt_alloc(lconsole_status.size.x * lconsole_status.size.y); // allocate memory for the buffer
+					receive_ipc_from(console_ipc, &code, NULL , 0 , lconsole_status.buffer , lconsole_status.size.x * lconsole_status.size.y); // wait for the buffer to get sent our way
 					out( (size_2d){ 0 , 0 } ); // print the buffer to screen (will need work)
 				}
 				break;

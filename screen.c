@@ -120,8 +120,6 @@ static void writech(unsigned char c) {
 	}
 	scroll();
 	
-	// Write the mark
-	*CUR_LOC = 255;
 no_screen:
 #endif
 
