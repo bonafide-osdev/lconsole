@@ -130,7 +130,7 @@ static unsigned char convert(unsigned int key) // converts a scan code to a key 
 // handles the keyboard input
 void keyb_main(void) {
 	u8 temp;
-	char buff[80] __attribute__((unused)); // for the console list (commented out for now)
+	//char buff[80]; // needed for creating output messages (cant use printf here)
 	grab_ioports(0x60, 1); // take control of the input port
 	
 	while(1) {
