@@ -30,6 +30,7 @@ struct
 
 static void mov_csr(void);
 static void scroll(void);
+static void find_mark(void);
 #endif
 
 int screen_init(void) {
@@ -43,12 +44,10 @@ int screen_init(void) {
 		return -1;
 	}
 	
-	// Clear the screen
-	lc_cls();
+	// No need to clear the screen! We can call find_mark instead
+	// (which will make the text carry on from where the kernel last wrote)
+	find_mark();
 	
-	// set up vc0 & other vars
-	scr.xpos = 0;
-	scr.ypos = 0;
 	scr.attrib = 7;
 	
 	mov_csr();
@@ -65,7 +64,7 @@ void lc_cls(void)
 #endif
 }
 
-void find_mark(void)
+static void find_mark(void)
 {
 	int x = 0, y = 0;
 	while (y < MAX_Y) {
@@ -80,22 +79,26 @@ void find_mark(void)
 			x = 0;
 		}
 	}
+	
 	scr.xpos = 0;
 	scr.ypos = 0;
+	lc_cls();
 }
 
 static void writech(unsigned char c) {
 #ifdef OUT_SCREEN
 	if (screen == NULL)
 		goto no_screen;
-	//if (*CUR_LOC != 255) // FIXME
-	//	find_mark();
+	if (*CUR_LOC != 255)
+		find_mark();
 	switch(c) {
 	case '\n':
+		*CUR_LOC = 0; // Remove the mark
 		scr.ypos++;
 		scr.xpos = 0;
 		break;
 	case '\t':
+		*CUR_LOC = 0; // Remove the mark
 		scr.xpos = (scr.xpos + 8) & ~(8 - 1);
 		break;
 	case '\b':
@@ -103,7 +106,6 @@ static void writech(unsigned char c) {
 			break;
 		}
 		scr.xpos--;
-		*CUR_LOC = ' ';
 		break;
 	case '\0':
 		break;
@@ -119,6 +121,9 @@ static void writech(unsigned char c) {
 		scr.xpos = 0;
 	}
 	scroll();
+	
+	// Make a new mark
+	*CUR_LOC = 255;
 	
 no_screen:
 #endif
@@ -179,7 +184,8 @@ static void scroll(void)
 	unsigned char *src;
 	
 	src = (unsigned char *)(screen + (MAX_X * 2));	// line 2
-	if (scr.ypos >= MAX_Y) {
+	// If ypos is very high, this will scroll the right number of times
+	while (scr.ypos >= MAX_Y) {
 		/* copy up */
 		memcpy((void *)screen, src, (MAX_Y - 1) * MAX_X * 2);
 		
@@ -187,7 +193,7 @@ static void scroll(void)
 		memsetw((unsigned char *)(screen + (MAX_Y - 1) * MAX_X * 2), 0x720, MAX_X);
 		
 		/* and move to it */
-		scr.ypos = MAX_Y - 1;
+		scr.ypos -= 1;
 	}
 }
 

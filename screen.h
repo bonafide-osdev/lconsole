@@ -5,7 +5,6 @@
 #define MAX_X 80
 
 void lc_cls(void);
-void find_mark(void);
 int screen_init(void);
 void out(size_2d start);
 void out_string(const char *string);
