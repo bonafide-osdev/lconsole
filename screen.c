@@ -165,6 +165,17 @@ void reload(void){
 	}
 }
 
+void store(void){
+	u32 x,y;
+	if (screen == NULL || lconsole_status.buffer == NULL)
+		return;
+	for(y=0;y<lconsole_status.size.y && y < MAX_Y;y++){
+		for(x=0;x<lconsole_status.size.x && x < MAX_X;x++){
+			lconsole_status.buffer[y * lconsole_status.size.x + x]  = screen[(y * MAX_X + x) * 2];
+		}
+	}
+}
+
 void get_attrib(char *attrib) {
 	*attrib = scr.attrib;
 }

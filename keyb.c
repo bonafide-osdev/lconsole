@@ -130,7 +130,7 @@ static unsigned char convert(unsigned int key) // converts a scan code to a key 
 // handles the keyboard input
 void keyb_main(void) {
 	u8 temp;
-	char buff[80]; // needed for creating output messages (cant use printf here)
+	char buff[80] __attribute__((unused)); // for the console list (commented out for now)
 	grab_ioports(0x60, 1); // take control of the input port
 	
 	while(1) {
@@ -141,7 +141,7 @@ void keyb_main(void) {
 		if (temp != 0){ // key was a real one
 			if(temp < KEY_F1 || temp > KEY_F12) { // not a func-key
 				handle_keypress(temp); // send it to io.c handler
-			}else if(temp == KEY_F1){ // console list
+			/* }else if(temp == KEY_F1){ // console list (it creates a bug with store() for now)
 				lc_cls(); // clear screen
 				out_string("Console\t:User name\n"); // tell them how we print it
 				console_device_control_t *dev_control = malloc(sizeof(console_device_control_t)); // setup the struct for requesting a console list
@@ -158,9 +158,9 @@ void keyb_main(void) {
 				}
 				virt_free(vc_list, (sizeof(struct vcon_list)) * 20); // save some memory
 				free(dev_control); // save some memory
+			*/
 			}else if(temp == KEY_F2){ // changes UP a console
 				// console++
-				out_string("changing to a new console\n"); // notify
 				console_device_control_t *dev_control = malloc(sizeof(console_device_control_t)); // the other thing that uses dev_control
 				dev_control->function = console_control_change; // but this time we are changing vc's not listing them
 				dev_control->id = 0; // only device
@@ -173,8 +173,7 @@ void keyb_main(void) {
 				}
 				send_ipc(console_ipc,CODE_console_device_control,dev_control,sizeof(console_device_control_t),NULL,0); // tell console of our plans to change
 				free(dev_control); // save some memory
-			}else if(temp == KEY_F3){
-				out_string("changing to a new console\n"); // notify
+			}else if(temp == KEY_F1){ // stole F1 for now
 				console_device_control_t *dev_control = malloc(sizeof(console_device_control_t)); // the other thing that uses dev_control
 				dev_control->function = console_control_change; // but this time we are changing vc's not listing them
 				dev_control->id = 0; // only device

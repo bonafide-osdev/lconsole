@@ -10,6 +10,7 @@ void out(console_phys_print_t* print);
 void out_string(const char *string);
 void save(void);
 void reload(void);
+void store(void);
 
 void get_attrib(char *);
 void set_attrib(char);

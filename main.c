@@ -58,10 +58,10 @@ void entry(void) {
 				out( print_do ); // print from print_do->buffer
 				break;
 			case VC_dev_control_change:; // console says switch vc's
-				out_string("got the control message\n"); // debug (not being printed atm)
 				console_device_change_t* dev_control = (console_device_change_t *)buffer; // translate the buffer to a control struct
 				if(dev_control->size.x == 0 && dev_control->size.y == 0){ // we have just been disconnected (free the buffer and return to lconsole_status.vcon_id == -1
 					// forcing disconnect
+					store(); // quickly save the data back into the screen buffer for them
 					lc_cls(); // clear screen
 					if(lconsole_status.buffer != NULL) // free our side of the buffer
 						virt_free(lconsole_status.buffer, lconsole_status.size.x * lconsole_status.size.y);
