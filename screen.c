@@ -84,6 +84,7 @@ static void writech(unsigned char c) {
 			break;
 		}
 		scr.xpos--;
+		*CUR_LOC = 0;
 		break;
 	case '\0':
 		break;
