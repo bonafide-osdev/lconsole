@@ -5,6 +5,7 @@
 #include "malloc.h"
 #include "console.h"
 #include "stdio.h"
+#include "string.h"
 
 #include "screen.h"
 #include "keyb.h"
