@@ -46,7 +46,8 @@ int screen_init(void) {
 	
 	// No need to clear the screen! We can call find_mark instead
 	// (which will make the text carry on from where the kernel last wrote)
-	find_mark();
+	// or even better clear the screen and overwrite everything (that way we know the state of the screen)
+	lc_cls();
 	
 	scr.attrib = 7;
 	
