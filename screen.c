@@ -21,6 +21,8 @@ extern struct lconsole_s {
 	char *buffer;
 } lconsole_status;
 
+extern thread_num console_ipc;
+
 #ifdef OUT_SCREEN
 static volatile unsigned char *screen;
 struct
@@ -124,6 +126,14 @@ void out(console_phys_print_t* print) {
 			mov_csr();
 		}
 	}
+	// tell console where the cursor is now
+	console_cursor_update_t ccu;
+	int x, y;
+	getxy(&x, &y);
+	ccu.did = 0;
+	ccu.loc.x = (u32)x;
+	ccu.loc.y = (u32)y;
+	send_ipc(console_ipc,VC_dev_move_cur,&ccu,sizeof(ccu),NULL, 0);
 }
 
 void reload(void){
