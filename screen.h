@@ -4,10 +4,10 @@
 #define MAX_Y 25
 #define MAX_X 80
 
-void cls(void);
+void lc_cls(void);
 void find_mark(void);
 int screen_init(void);
-void out(char const *);
+void out(size_2d start);
 void save(void);
 void reload(void);
 

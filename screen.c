@@ -12,6 +12,12 @@
 
 #define CUR_LOC (screen + (scr.xpos + scr.ypos * MAX_X) * 2)
 
+extern struct lconsole_s {
+	int vcon_id;
+	size_2d size;
+	char *buffer;
+} lconsole_status;
+
 #ifdef OUT_SCREEN
 static volatile unsigned char *screen;
 struct
@@ -52,7 +58,7 @@ int screen_init(void) {
 	}
 
 	// Clear the screen
-	cls();
+	lc_cls();
 	
 	// set up vc0 & other vars
 	scr.xpos = 0;
@@ -65,7 +71,7 @@ fm:
 #endif
 }
 
-void cls(void)
+void lc_cls(void)
 {
 #ifdef OUT_SCREEN
 	if (screen != NULL)
@@ -139,12 +145,23 @@ no_screen:
 #endif
 }
 
-void out(char const *string) {
-	while(*string) {
-		writech(*string);
-		string++;
+void out(size_2d start) {
+	u32 x,y;
+	if(lconsole_status.buffer == NULL)
+		return; // no console connected
+	for(y=start.y;y<lconsole_status.size.y;y++){
+		if(lconsole_status.buffer[lconsole_status.size.x * y] == '\0'){
+			break;
+		}
+		for(x=start.x;x<lconsole_status.size.x;x++){
+			if(lconsole_status.buffer[lconsole_status.size.x * y + x] == '\0'){
+				writech('\n');
+				break;
+			}
+			writech(lconsole_status.buffer[lconsole_status.size.x * y + x]);
+			mov_csr();
+		}
 	}
-	mov_csr();
 }
 
 void get_attrib(char *attrib) {

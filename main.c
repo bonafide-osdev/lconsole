@@ -43,7 +43,6 @@ void entry(void) {
 	// first we need a screen
 	screen_init();
 	lconsole_status.vcon_id = -1; // no console connected
-	out("lconsole is a GO\n");
 	
 	create_thread(keyb_main,1024,"");
 	
@@ -53,22 +52,25 @@ void entry(void) {
 		switch(code) {
 			case CODE_phys_print:;
 				console_phys_print_t* print_do = (console_phys_print_t*)buffer;
-				out( &lconsole_status.buffer[(print_do->start.y * lconsole_status.size.x) + print_do->start.x] );
+				out( print_do->start );
 				break;
 			case CODE_console_device_control:;
 				console_device_change_t* dev_control = (console_device_change_t *)buffer;
 				if(dev_control->size.x == 0 && dev_control->size.y == 0){
 					// forcing disconnect
+					lc_cls(); // clear screen
 					if(lconsole_status.buffer != NULL)
 						virt_free(lconsole_status.buffer, lconsole_status.size.x * lconsole_status.size.y);
 					lconsole_status.buffer = NULL;
 					lconsole_status.vcon_id = -1; // back to no vcon connected
 					lconsole_status.size = dev_control->size;
 				}else{
+					lc_cls(); // clear screen
 					lconsole_status.vcon_id = dev_control->id;
 					lconsole_status.size = dev_control->size;
 					lconsole_status.buffer = virt_alloc(lconsole_status.size.x * lconsole_status.size.y);
 					receive_ipc_from(console_ipc, &code, NULL , 0 , lconsole_status.buffer , lconsole_status.size.x * lconsole_status.size.y);
+					out( (size_2d){ 0 , 0 } ); // print the buffer to screen (will need work)
 				}
 				break;
 			default:
