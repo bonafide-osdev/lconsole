@@ -136,8 +136,8 @@ void keyb_main(void) {
 	while(1) {
 		wait_for_irq(1); // wait for a keypress
 		
-		temp = convert(inportb(0x60)); /* grab & convert */
-		
+		temp = convert(inportb(0x60)); /* grab & convert */	
+	
 		if (temp != 0){ // key was a real one
 			if(temp < KEY_F1 || temp > KEY_F12) { // not a func-key
 				handle_keypress(temp); // send it to io.c handler
