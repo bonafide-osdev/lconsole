@@ -78,8 +78,15 @@ static void writech(unsigned char c) {
 		scr.xpos = 0;
 		break;
 	case '\t':
-		*CUR_LOC = 0; // Remove the mark
-		scr.xpos = (scr.xpos + 8) & ~(8 - 1);
+		// Old code:
+		//*CUR_LOC = 0; // Remove the mark
+		//scr.xpos = (scr.xpos + 8) & ~(8 - 1);
+		// New code:
+		do
+		{
+			*CUR_LOC = 255;
+			scr.xpos++;
+		} while (scr.xpos % 8 && scr.xpos < MAX_X);
 		break;
 	case '\b':
 		if (!scr.xpos) {
@@ -94,8 +101,19 @@ static void writech(unsigned char c) {
 				break;
 			}
 		}
-		scr.xpos--;
-		*CUR_LOC = 0;
+		if (*(CUR_LOC - 2) != 255)
+		{
+			scr.xpos--;
+			*CUR_LOC = 0;
+		}
+		else
+		{
+			do
+			{
+				scr.xpos--;
+				*CUR_LOC = 0;
+			} while (*(CUR_LOC - 2) == 255 && scr.xpos % 8);
+		}
 		break;
 	case '\0':
 		break;
@@ -151,8 +169,9 @@ void reload(void){
 		return;
 	for(y=0;y<lconsole_status.size.y && y < MAX_Y;y++){
 		for(x=0;x<lconsole_status.size.x && x < MAX_X;x++){
-			// Each screen cell is a character and its attribute
-			screen[(y * MAX_X + x) * 2] = lconsole_status.buffer[y * lconsole_status.size.x + x];
+			// Each screen cell is a character and its attribute (a tab is a space)
+			char ch = lconsole_status.buffer[y * lconsole_status.size.x + x];
+			screen[(y * MAX_X + x) * 2] = (ch == '\t') ? ' ' : ch;
 			screen[(y * MAX_X + x) * 2 + 1] = scr.attrib;
 		}
 	}
