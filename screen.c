@@ -145,6 +145,13 @@ no_screen:
 #endif
 }
 
+void out_string(const char *string){
+	while(*string){
+		writech(*string);
+		string++;
+	}
+}
+
 void out(size_2d start) {
 	u32 x,y;
 	if(lconsole_status.buffer == NULL)

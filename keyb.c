@@ -7,6 +7,7 @@
 #include "keyb.h"
 
 #include "lc_io.h"
+#include "screen.h"
 
 #define LEFT_SHIFT	0x2A
 #define RIGHT_SHIFT	0x36
@@ -30,7 +31,7 @@
 #define KEY_F11		(KEY_F10 + 1)
 #define KEY_F12		(KEY_F11 + 1)
 
-
+extern thread_num console_ipc;
 
 static const unsigned char l_map[] = { // Shifted with Caps Lock:On or Caps Lock:Off
 	0, 0x1B,
@@ -119,7 +120,7 @@ static unsigned char convert(unsigned int key)
 
 void keyb_main(void) {
 	u8 temp;
-		
+	char buff[80];
 	grab_ioports(0x60, 1);
 	
 	while(1) {
@@ -131,7 +132,21 @@ void keyb_main(void) {
 			if(temp != KEY_F1) {
 				handle_keypress(temp);
 			}else{
-				// run the console chooser;
+				console_device_control_t *dev_control = malloc(sizeof(console_device_control_t));
+				struct vcon_list *vc_list = malloc((sizeof(struct vcon_list)) * 20);
+				int a,i;
+				dev_control->function = console_control_list;
+				dev_control->id = 0;
+				dev_control->value = 0; // start at the beginning
+				send_ipc(console_ipc,CODE_console_device_control,dev_control,sizeof(console_device_control_t),NULL,0);
+				receive_ipc_from_code(console_ipc,VC_dev_control_list,&a , sizeof(int), vc_list , (sizeof(struct vcon_list)) * 20);
+				lc_cls();
+				for(i=0;i<a;i++){
+					snprintf(buff,sizeof(buff),"%i\t:%s\n",vc_list[i].id,vc_list[i].uname);
+					out_string(buff);
+				}
+				free(vc_list);
+				free(dev_control);
 			}
 		}
 	}
