@@ -31,8 +31,7 @@ int screen_init(void) {
 	// First of all get the screen into our address space
 	screen = (unsigned char *)grab_physical(0xB8000, MAX_X*MAX_Y*2);
 	if (screen == NULL) {
-		// err...
-		outportb(0xe9,'!');
+		// Someone else has the screen: only the debug port gets output
 		return -1;
 	}
 	
@@ -69,7 +68,8 @@ fm:
 void cls(void)
 {
 #ifdef OUT_SCREEN
-	memsetw((void *)screen, 0x720, MAX_Y*MAX_X);
+	if (screen != NULL)
+		memsetw((void *)screen, 0x720, MAX_Y*MAX_X);
 #endif
 }
 
@@ -94,6 +94,8 @@ void find_mark(void)
 
 static void writech(unsigned char c) {
 #ifdef OUT_SCREEN
+	if (screen == NULL)
+		goto no_screen;
 	//if (*CUR_LOC != 255) // FIXME
 	//	find_mark();
 	switch(c) {
@@ -128,6 +130,7 @@ static void writech(unsigned char c) {
 	
 	// Write the mark
 	*CUR_LOC = 255;
+no_screen:
 #endif
 
 #ifdef OUT_BOCHS
@@ -194,6 +197,9 @@ static void scroll(void)
 static void mov_csr(void)
 {
 	unsigned short int offset;
+	
+	if (screen == NULL)
+		return;
 	
 	offset = scr.xpos + scr.ypos * MAX_X;
 	
