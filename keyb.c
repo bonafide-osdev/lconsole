@@ -45,7 +45,7 @@ static const unsigned char l_map[] = { // Shifted with Caps Lock:On or Caps Lock
 	'1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', '\b',
 	'\t', 'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '[', ']',
 	'\n', 0, 'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', '\'',
-	'`', '\\', '#', 'z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '/',
+	'`', '#', '\\', 'z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '/',
 	0, 0, 0, ' ', 0, 
 	KEY_F1,	KEY_F2,	KEY_F3,	KEY_F4,	KEY_F5,KEY_F6,	KEY_F7,	KEY_F8,	KEY_F9,	KEY_F10,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -53,7 +53,7 @@ static const unsigned char l_map[] = { // Shifted with Caps Lock:On or Caps Lock
 };
 static const unsigned char u_map[] = { // Shifted or Caps Lock:On
 	0, 0x1B,
-	'!', '"', '\xA3', '$', '%', '^', '&', '*', '(', ')', '_', '+', '\b',
+	'!', '"', '#', '$', '%', '^', '&', '*', '(', ')', '_', '+', '\b',
 	'\t', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '{', '}',
 	'\n', 0, 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ':', '@',
 	'\xAC', '|', '~', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', '<', '>', '?',

@@ -83,7 +83,16 @@ static void writech(unsigned char c) {
 		break;
 	case '\b':
 		if (!scr.xpos) {
-			break;
+			if (scr.ypos)
+			{
+				// to the end of the line above (the last column, after the decrement)
+				scr.xpos = MAX_X;
+				scr.ypos--;
+			}
+			else
+			{
+				break;
+			}
 		}
 		scr.xpos--;
 		*CUR_LOC = 0;
