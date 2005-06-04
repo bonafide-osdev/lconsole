@@ -4,6 +4,8 @@
 #define MAX_Y 25
 #define MAX_X 80
 
+#include "console/console.h"
+
 void lc_cls(void);
 int screen_init(void);
 void out(console_phys_print_t* print);

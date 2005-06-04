@@ -8,7 +8,7 @@
 #include "malloc.h"
 #include "threads.h"
 
-#include "console.h"
+#include "console/console.h"
 
 #include "screen.h"
 

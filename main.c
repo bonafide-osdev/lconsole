@@ -3,7 +3,7 @@
 #include "io.h"
 #include "threads.h"
 #include "malloc.h"
-#include "console.h"
+#include "console/console.h"
 #include "stdio.h"
 #include "string.h"
 

@@ -1,5 +1,5 @@
 #include "types.h"
-#include "console.h"
+#include "console/console.h"
 #include "malloc.h"
 #include "os.h"
 
