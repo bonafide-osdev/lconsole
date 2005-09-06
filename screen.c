@@ -21,7 +21,7 @@ extern struct lconsole_s {
 	char *buffer;
 } lconsole_status;
 
-extern thread_num console_ipc;
+extern pid_t console_ipc;
 
 #ifdef OUT_SCREEN
 static volatile unsigned char *screen;
@@ -160,7 +160,7 @@ void out(console_phys_print_t* print) {
 	ccu.did = 0;
 	ccu.loc.x = (u32)x;
 	ccu.loc.y = (u32)y;
-	send_ipc(console_ipc,VC_dev_move_cur,&ccu,sizeof(ccu),NULL, 0);
+	post_ipc(console_ipc,VC_dev_move_cur,&ccu,sizeof(ccu),NULL, 0);
 }
 
 void reload(void){

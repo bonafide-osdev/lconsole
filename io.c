@@ -7,7 +7,7 @@
 #include "keyb.h"
 #include "lc_io.h"
 
-extern thread_num console_ipc;
+extern pid_t console_ipc;
 
 struct lconsole_s {
 	int vcon_id;
@@ -21,7 +21,7 @@ void handle_keypress(unsigned char k){ // decides what to do with keypresses
 		console_keypress_t *kp = malloc(sizeof(console_keypress_t)); // create a new keypress struct for sending
 		kp->did = 0; // local console is only 1 device atm
 		kp->key = k; // copy in the key
-		send_ipc(console_ipc , CODE_keypress , kp , sizeof(console_keypress_t) , NULL , 0); // send console the new key
+		post_ipc(console_ipc , CODE_keypress , kp , sizeof(console_keypress_t) , NULL , 0); // send console the new key
 		free(kp); // free the data (save memory)
 	}else{
 		// deal with it internally (not atm)

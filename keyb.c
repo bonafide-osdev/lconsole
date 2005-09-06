@@ -31,7 +31,7 @@
 #define KEY_F11		(KEY_F10 + 1)
 #define KEY_F12		(KEY_F11 + 1)
 
-extern thread_num console_ipc;
+extern pid_t console_ipc;
 
 extern struct lconsole_s {
 	int vcon_id;
@@ -150,8 +150,14 @@ void keyb_main(void) {
 				dev_control->function = console_control_list; // we want list mode
 				dev_control->id = 0; // only device we handle
 				dev_control->value = 0; // start at the beginning
-				send_ipc(console_ipc,CODE_console_device_control,dev_control,sizeof(console_device_control_t),NULL,0); // tell them we are sending a dev_control
-				receive_ipc_from_code(console_ipc,VC_dev_control_list,&a , sizeof(int), vc_list , (sizeof(struct vcon_list)) * 20); // wait for the list to be returned (and a length)
+				struct ipc_mesg ipc_out = { .to = console_ipc, .message = CODE_console_device_control,
+					.copy_data = dev_control, .copy_length = sizeof(console_device_control_t) }; // tell them we are sending a dev_control
+				struct ipc_mesg ipc_in = { .copy_data = &a, .copy_length = sizeof(int),
+					.map_data = vc_list, .map_length = (sizeof(struct vcon_list)) * 20 }; // (the list, and its length)
+				send_ipc(&ipc_out, &ipc_in); // and wait for the list to be returned
+				if(ipc_in.message != VC_dev_control_list){
+					a = 0; // (console sent us something else meanwhile)
+				}
 				for(i=0;i<a;i++){ // go through each in vc_list
 					snprintf(buff,sizeof(buff),"%i\t:%s\n",vc_list[i].id,vc_list[i].uname); // print out in pre-defined format
 					out_string(buff); // print it now
@@ -171,7 +177,7 @@ void keyb_main(void) {
 					lconsole_status.last_id++; // next console
 					dev_control->value = lconsole_status.last_id; // and request it
 				}
-				send_ipc(console_ipc,CODE_console_device_control,dev_control,sizeof(console_device_control_t),NULL,0); // tell console of our plans to change
+				post_ipc(console_ipc,CODE_console_device_control,dev_control,sizeof(console_device_control_t),NULL,0); // tell console of our plans to change
 				free(dev_control); // save some memory
 			}else if(temp == KEY_F1){ // stole F1 for now
 				console_device_control_t *dev_control = malloc(sizeof(console_device_control_t)); // the other thing that uses dev_control
@@ -184,7 +190,7 @@ void keyb_main(void) {
 					lconsole_status.last_id--; // prev console
 					dev_control->value = lconsole_status.last_id; // and request it
 				}
-				send_ipc(console_ipc,CODE_console_device_control,dev_control,sizeof(console_device_control_t),NULL,0); // tell console of our plans to change
+				post_ipc(console_ipc,CODE_console_device_control,dev_control,sizeof(console_device_control_t),NULL,0); // tell console of our plans to change
 				free(dev_control); // save some memory
 			}
 		}
