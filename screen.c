@@ -10,6 +10,7 @@
 
 #include "console/console.h"
 
+#include "diag.h"
 #include "screen.h"
 
 #define CUR_LOC (screen + (scr.xpos + scr.ypos * MAX_X) * 2)
@@ -45,6 +46,7 @@ int screen_init(void) {
 		// Someone else has the screen: only the debug port gets output
 		return -1;
 	}
+	printf_bochs("got screen = 0x%x\n", (unsigned)screen);
 	
 	// No need to clear the screen! We can call find_mark instead
 	// (which will make the text carry on from where the kernel last wrote)
