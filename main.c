@@ -47,7 +47,7 @@ void entry(void) {
 	screen_init(); // setup the screen data (grabs the physical memory and calls lc_cls())
 	lconsole_status.last_id = lconsole_status.vcon_id = -1; // no console connected
 	
-	create_thread(keyb_main,1024,""); // create the keyboard handler
+	create_thread(keyb_main,8192,""); // create the keyboard handler
 	
 	// message handling loop
 	while(1) {
